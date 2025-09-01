@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile Page</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #0047ab;
+      --secondary-color: #4facfe;
+      --background-color: #f0f8ff;
+      --card-background: rgba(255, 255, 255, 0.9);
+      --shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      --border-radius: 20px;
+      --transition: all 0.3s ease;
+      --spacing: 20px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, var(--background-color), #add8e6);
+      color: #333;
+      min-height: 100vh;
+      position: relative;
+      padding: var(--spacing);
+    }
+
+    .back-btn {
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      text-decoration: none;
+      position: fixed;
+      top: var(--spacing);
+      left: var(--spacing);
+      background-color: var(--secondary-color);
+      padding: 12px 20px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      z-index: 10;
+    }
+
+    .back-btn:hover {
+      transform: translateX(-5px);
+      background-color: var(--primary-color);
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 60px auto 0;
+      padding: var(--spacing);
+    }
+
+    .profile-card {
+      background: var(--card-background);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: calc(var(--spacing) * 2);
+      transition: var(--transition);
+    }
+
+    .profile-header {
+      text-align: center;
+      margin-bottom: calc(var(--spacing) * 2);
+    }
+
+    .profile-header img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin-bottom: var(--spacing);
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .profile-header img:hover {
+      transform: scale(1.05);
+    }
+
+    .profile-header h2 {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--primary-color);
+      margin-bottom: var(--spacing);
+    }
+
+    .profile-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--spacing);
+      margin-top: calc(var(--spacing) * 2);
+      padding-top: calc(var(--spacing) * 2);
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .action-button {
+      display: flex;
+      align-items: center;
+      padding: calc(var(--spacing) * 1.2);
+      background: var(--card-background);
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .action-button:hover {
+      transform: translateX(10px);
+      background: #e0e7ff;
+    }
+
+    .action-button i {
+      font-size: 1.8rem;
+      color: var(--primary-color);
+      margin-right: var(--spacing);
+      width: 40px;
+      text-align: center;
+    }
+
+    .action-button span {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #333;
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --spacing: 15px;
+      }
+
+      .container {
+        margin-top: 50px;
+        padding: var(--spacing);
+      }
+
+      .back-btn {
+        top: var(--spacing);
+        left: var(--spacing);
+        padding: 10px 15px;
+      }
+
+      .profile-card {
+        padding: var(--spacing);
+      }
+
+      .profile-header img {
+        width: 100px;
+        height: 100px;
+      }
+
+      .profile-header h2 {
+        font-size: 1.8rem;
+      }
+
+      .action-button {
+        padding: var(--spacing);
+      }
+
+      .action-button i {
+        font-size: 1.5rem;
+      }
+
+      .action-button span {
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      :root {
+        --spacing: 10px;
+      }
+
+      .container {
+        margin-top: 40px;
+      }
+
+      .profile-header img {
+        width: 80px;
+        height: 80px;
+      }
+
+      .profile-header h2 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script type="module">
+    import { BASE_URL } from '../config/main.js';
+    
+    (async function() {
+      const token = sessionStorage.getItem('farehunt_token');
+      if (!token) {
+        window.location.href = "../login";
+        return;
+      }
+
+      try {
+        const response = await fetch(`${BASE_URL}/auth/verify-token`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          }
+        });
+        const data = await response.json();
+        if (!response.ok || !data.valid) {
+          sessionStorage.removeItem('farehunt_token');
+          window.location.href = "../login";
+        }
+      } catch (err) {
+        sessionStorage.removeItem('farehunt_token');
+        window.location.href = "../login";
+      }
+    })();
+  </script>
+  
+  <a class="back-btn" href="../mainPage"><i class="fas fa-arrow-left"></i> Back</a>
+  
+  <div class="container">
+    <div class="profile-card">
+      <div class="profile-header">
+        <img src="../assets/Farehunt logo.png" alt="Profile Picture">
+        <h2 id="userName">Loading...</h2>
+      </div>
+
+      <div class="profile-actions">
+        <button class="action-button" id="allBookings">
+          <i class="fas fa-history"></i>
+          <span>Activity</span>
+        </button>
+        <button class="action-button" id="logout">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Log Out</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { BASE_URL } from '../config/main.js';
+    
+    const API_BASE_URL = `${BASE_URL}/api/user`;
+    const token = sessionStorage.getItem('farehunt_token');
+    
+    // Fetch user profile
+    fetch(`${API_BASE_URL}/profile`, {
+      method: 'GET',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      }
+    })
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('userName').textContent = data.name || 'User';
+    })
+    .catch(err => {
+      console.error('Error:', err);
+      document.getElementById('userName').textContent = 'User';
+    });
+
+    // Event Listeners
+    document.getElementById('allBookings').addEventListener('click', () => {
+      window.location.href = "../allBooking";
+    });
+
+    document.getElementById('logout').addEventListener('click', () => {
+      sessionStorage.removeItem('farehunt_token');
+      window.location.href = "../login";
+    });
+  </script>
+</body>
+</html>
